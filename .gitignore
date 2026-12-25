@@ -1,0 +1,11 @@
+# Everything is ignored unless listed here, so nothing personal is uploaded by accident.
+/*
+!/.gitignore
+!/.github/
+!/backend/
+!/frontend/
+!/requirements.txt
+
+__pycache__/
+*.pyc
+.DS_Store

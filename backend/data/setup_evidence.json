@@ -1,0 +1,280 @@
+{
+ "generated": "2026-12-25T06:01:29+00:00",
+ "names": 511,
+ "stock_days": 633988,
+ "from": "2021-12-28",
+ "to": "2026-12-24",
+ "setups": {
+  "vcp": {
+   "n": 854,
+   "names": 258,
+   "months": 60,
+   "hold": 20,
+   "per_day": 1.6,
+   "win": 50.7,
+   "win_ctrl": 51.5,
+   "avg": 1.62,
+   "avg_ctrl": 0.63,
+   "edge": 0.99,
+   "se": 0.882,
+   "t": 1.12,
+   "edge_own": -0.71,
+   "t_own": -0.68,
+   "halves": [
+    0.64,
+    1.24
+   ],
+   "by_hold": {
+    "5": -0.1,
+    "10": 0.06,
+    "20": 0.99
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 1.7,
+    "rr": 2.0,
+    "win": 36.4,
+    "win_ctrl": 43.2,
+    "r": -0.05,
+    "r_ctrl": 0.125,
+    "t": -2.18
+   }
+  },
+  "trend_template": {
+   "n": 4264,
+   "names": 458,
+   "months": 60,
+   "hold": 20,
+   "per_day": 3.7,
+   "win": 52.4,
+   "win_ctrl": 53.3,
+   "avg": 0.93,
+   "avg_ctrl": 0.97,
+   "edge": -0.04,
+   "se": 0.412,
+   "t": -0.11,
+   "edge_own": -0.78,
+   "t_own": -1.45,
+   "halves": [
+    -0.06,
+    -0.03
+   ],
+   "by_hold": {
+    "5": -0.01,
+    "10": 0.0,
+    "20": -0.04
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 1.7,
+    "rr": 2.0,
+    "win": 39.5,
+    "win_ctrl": 42.9,
+    "r": -0.001,
+    "r_ctrl": 0.105,
+    "t": -1.85
+   }
+  },
+  "squeeze": {
+   "n": 24586,
+   "names": 509,
+   "months": 60,
+   "hold": 20,
+   "per_day": 20.1,
+   "win": 53.8,
+   "win_ctrl": 54.3,
+   "avg": 0.79,
+   "avg_ctrl": 1.16,
+   "edge": -0.37,
+   "se": 0.147,
+   "t": -2.53,
+   "edge_own": -0.16,
+   "t_own": -0.41,
+   "halves": [
+    -0.27,
+    -0.47
+   ],
+   "by_hold": {
+    "5": -0.07,
+    "10": -0.18,
+    "20": -0.37
+   },
+   "verdict": "worse",
+   "bracket": {
+    "stop_atr": 1.7,
+    "rr": 2.0,
+    "win": 40.9,
+    "win_ctrl": 41.9,
+    "r": 0.055,
+    "r_ctrl": 0.067,
+    "t": -0.22
+   }
+  },
+  "ema20_pullback": {
+   "n": 29620,
+   "names": 511,
+   "months": 61,
+   "hold": 10,
+   "per_day": 24.3,
+   "win": 51.8,
+   "win_ctrl": 52.0,
+   "avg": 0.26,
+   "avg_ctrl": 0.36,
+   "edge": -0.1,
+   "se": 0.101,
+   "t": -1.03,
+   "edge_own": -0.28,
+   "t_own": -1.27,
+   "halves": [
+    -0.03,
+    -0.17
+   ],
+   "by_hold": {
+    "5": -0.03,
+    "10": -0.1,
+    "20": -0.35
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 1.8,
+    "rr": 1.45,
+    "win": 47.8,
+    "win_ctrl": 49.8,
+    "r": 0.02,
+    "r_ctrl": 0.052,
+    "t": -0.9
+   }
+  },
+  "rsi2_pullback": {
+   "n": 51706,
+   "names": 511,
+   "months": 61,
+   "hold": 5,
+   "per_day": 42.1,
+   "win": 52.2,
+   "win_ctrl": 51.9,
+   "avg": 0.19,
+   "avg_ctrl": 0.19,
+   "edge": -0.0,
+   "se": 0.041,
+   "t": -0.03,
+   "edge_own": -0.08,
+   "t_own": -0.74,
+   "halves": [
+    0.01,
+    -0.01
+   ],
+   "by_hold": {
+    "5": -0.0,
+    "10": 0.01,
+    "20": -0.04
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 2.2,
+    "rr": 1.15,
+    "win": 51.9,
+    "win_ctrl": 52.8,
+    "r": 0.016,
+    "r_ctrl": 0.028,
+    "t": -0.66
+   }
+  },
+  "ibs_reversion": {
+   "n": 47969,
+   "names": 511,
+   "months": 61,
+   "hold": 5,
+   "per_day": 39.4,
+   "win": 52.2,
+   "win_ctrl": 52.0,
+   "avg": 0.21,
+   "avg_ctrl": 0.2,
+   "edge": 0.01,
+   "se": 0.043,
+   "t": 0.13,
+   "edge_own": -0.07,
+   "t_own": -0.54,
+   "halves": [
+    -0.01,
+    0.02
+   ],
+   "by_hold": {
+    "5": 0.01,
+    "10": -0.03,
+    "20": -0.05
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 2.1,
+    "rr": 1.1,
+    "win": 51.8,
+    "win_ctrl": 52.8,
+    "r": 0.015,
+    "r_ctrl": 0.028,
+    "t": -0.62
+   }
+  },
+  "bb_bounce": {
+   "n": 19178,
+   "names": 511,
+   "months": 60,
+   "hold": 10,
+   "per_day": 16.4,
+   "win": 52.0,
+   "win_ctrl": 52.7,
+   "avg": 0.36,
+   "avg_ctrl": 0.47,
+   "edge": -0.11,
+   "se": 0.123,
+   "t": -0.87,
+   "edge_own": -0.19,
+   "t_own": -0.72,
+   "halves": [
+    -0.01,
+    -0.2
+   ],
+   "by_hold": {
+    "5": -0.0,
+    "10": -0.11,
+    "20": -0.19
+   },
+   "verdict": "none",
+   "bracket": {
+    "stop_atr": 2.0,
+    "rr": 1.25,
+    "win": 50.0,
+    "win_ctrl": 51.3,
+    "r": 0.028,
+    "r_ctrl": 0.045,
+    "t": -0.5
+   }
+  },
+  "stage4": {
+   "n": 18723,
+   "names": 511,
+   "months": 60,
+   "hold": 20,
+   "per_day": 15.3,
+   "win": 54.4,
+   "win_ctrl": 54.4,
+   "avg": 1.25,
+   "avg_ctrl": 1.27,
+   "edge": -0.02,
+   "se": 0.17,
+   "t": -0.12,
+   "edge_own": 0.39,
+   "t_own": 0.62,
+   "halves": [
+    0.06,
+    -0.11
+   ],
+   "by_hold": {
+    "5": 0.06,
+    "10": 0.03,
+    "20": -0.02
+   },
+   "verdict": "none"
+  }
+ }
+}

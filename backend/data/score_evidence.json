@@ -1,0 +1,21 @@
+{
+ "from": "January 2026",
+ "to": "September 2026",
+ "note": "From the September backtest in the backtest folder. Buying when the technical score crossed above 80, using the scanner's own stops and targets, did slightly worse than simply holding the same stock over the same days. The full STRONG BUY rating could not be tested fairly, because past fundamentals and sentiment were never stored.",
+ "rows": [
+  {
+   "label": "Technical score above 80, position plan",
+   "trades": 959,
+   "win": 44.7,
+   "avg": 0.2,
+   "hold": 0.78
+  },
+  {
+   "label": "Technical score above 80, swing plan",
+   "trades": 1249,
+   "win": 42.8,
+   "avg": 0.17,
+   "hold": 0.34
+  }
+ ]
+}

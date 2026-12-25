@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Financial Scanner</title>
+<link rel="stylesheet" href="/assets/styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%234da3ff'/><path d='M6 22l6-7 5 4 9-11' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<script src="/assets/vendor/lightweight-charts.js"></script>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">FS</span>
+    <span>Financial Scanner<br><small id="brandSub">US equities · multi-source</small></span>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-view="scanner" class="active">Scanner</button>
+    <button data-view="portfolio">Portfolio</button>
+    <button data-view="deepdive">Deep Dive</button>
+    <button data-view="market">Market</button>
+    <button data-view="track">Track Record</button>
+    <button data-view="settings">Settings</button>
+  </nav>
+  <div class="topbar-right">
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search ticker…" autocomplete="off" spellcheck="false">
+      <div class="search-results" id="searchResults" hidden></div>
+    </div>
+    <button class="icon-btn" id="themeBtn" title="Toggle theme">◐</button>
+  </div>
+</header>
+
+<main>
+  <!-- ================= SCANNER ================= -->
+  <section class="view active" id="view-scanner">
+    <div class="row wrap" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0;font-size:19px;font-weight:650;letter-spacing:-0.3px">Opportunity Scanner</h1>
+        <div class="faint" style="font-size:12px" id="scanMeta">Not yet run</div>
+      </div>
+      <div class="spacer"></div>
+      <div class="row" id="scanListToggle">
+        <button class="btn sm active" data-list="portfolio_adds">Portfolio Adds</button>
+        <button class="btn sm" data-list="swing_trades">Swing Trades</button>
+        <button class="btn sm" data-list="held_back">Held Back</button>
+        <button class="btn sm" data-list="all_ranked">All Ranked</button>
+        <button class="btn sm" data-list="setups_board">Setups</button>
+      </div>
+      <button class="btn primary" id="runScan">Run Scan</button>
+    </div>
+
+    <div class="grid g4" id="scanStats" style="margin-bottom:14px"></div>
+    <div id="scanProgress"></div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2 id="scanListTitle">Portfolio Adds</h2>
+        <span class="sub" id="scanListSub"></span>
+        <span class="spacer"></span>
+        <span class="sub">Click any row for the full breakdown</span>
+      </div>
+      <div class="setup-filter" id="setupFilter" hidden></div>
+      <div class="table-scroll" id="scanTableWrap">
+        <div class="empty">
+          <h3>No scan yet</h3>
+          <p>Run a scan to rank the universe on fundamentals, technicals and sentiment.</p>
+          <button class="btn primary" onclick="document.getElementById('runScan').click()">Run Scan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= PORTFOLIO ================= -->
+  <section class="view" id="view-portfolio">
+    <div class="row wrap" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0;font-size:19px;font-weight:650;letter-spacing:-0.3px">Portfolio Review</h1>
+        <div class="faint" style="font-size:12px" id="pfMeta">Add holdings to review</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="editHoldings">Edit Holdings</button>
+      <button class="btn primary" id="runPortfolio">Run Review</button>
+    </div>
+
+    <div id="holdingsEditor" hidden class="panel" style="margin-bottom:14px">
+      <div class="panel-head"><h2>Holdings</h2>
+        <span class="sub">ticker · shares · cost basis (optional)</span>
+        <span class="spacer"></span>
+        <button class="btn sm" id="addHolding">+ Add row</button>
+        <button class="btn sm" id="pasteHoldings">Paste CSV</button>
+      </div>
+      <div class="panel-body">
+        <div id="holdingRows"></div>
+        <div class="row" style="margin-top:12px">
+          <button class="btn primary sm" id="saveHoldings">Save holdings</button>
+          <span class="faint" style="font-size:11.5px">Stored locally in ~/.financial-scanner/config.json</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid g4" id="pfStats" style="margin-bottom:14px"></div>
+    <div id="pfProgress"></div>
+    <div class="grid" style="grid-template-columns: 1fr 320px; align-items:start" id="pfLayout">
+      <div class="panel">
+        <div class="panel-head"><h2>Positions</h2>
+          <span class="spacer"></span><span class="sub">Click a row to drill in</span></div>
+        <div class="table-scroll" id="pfTableWrap">
+          <div class="empty"><h3>No review yet</h3>
+            <p>Add your holdings, then run a review for per-position ratings and levels.</p></div>
+        </div>
+      </div>
+      <div id="pfSide"></div>
+    </div>
+    <div id="pfRisk"></div>
+  </section>
+
+  <!-- ================= DEEP DIVE ================= -->
+  <section class="view" id="view-deepdive">
+    <div class="row wrap" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0;font-size:19px;font-weight:650;letter-spacing:-0.3px">Stock Deep Dive</h1>
+        <div class="faint" style="font-size:12px">Full analyst report — every source queried</div>
+      </div>
+      <div class="spacer"></div>
+      <input id="ddInput" placeholder="AAPL, MSFT, NVDA" style="background:var(--bg-panel);
+        border:1px solid var(--border);border-radius:6px;padding:7px 12px;width:250px;outline:none">
+      <button class="btn primary" id="runDeepDive">Analyze</button>
+    </div>
+    <div class="row wrap" style="margin-bottom:14px" id="ddWatchlist"></div>
+    <div id="ddProgress"></div>
+    <div id="ddResults">
+      <div class="empty"><h3>Enter one or more tickers</h3>
+        <p>Up to 10 at a time. Each gets fundamentals, technicals, sentiment, insiders, filings and a trade plan.</p></div>
+    </div>
+  </section>
+
+  <!-- ================= MARKET ================= -->
+  <section class="view" id="view-market">
+    <div class="row wrap" style="margin-bottom:14px">
+      <div>
+        <h1 style="margin:0;font-size:19px;font-weight:650;letter-spacing:-0.3px">Market Overview</h1>
+        <div class="faint" style="font-size:12px" id="mktMeta">Indices, sectors, breadth and the news tape</div>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="refreshMarket">Refresh</button>
+    </div>
+    <div id="marketBody"><div class="empty"><span class="spinner"></span></div></div>
+  </section>
+
+  <!-- ================= TRACK RECORD ================= -->
+  <section class="view" id="view-track">
+    <h1 style="margin:0 0 14px;font-size:19px;font-weight:650;letter-spacing:-0.3px">Track Record</h1>
+    <div id="trackBody"><div class="empty"><span class="spinner"></span></div></div>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section class="view" id="view-settings">
+    <h1 style="margin:0 0 14px;font-size:19px;font-weight:650;letter-spacing:-0.3px">Settings &amp; Data Health</h1>
+    <div id="settingsBody"><div class="empty"><span class="spinner"></span></div></div>
+  </section>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer">
+  <div class="drawer-head">
+    <div id="drawerTitle" style="min-width:0"></div>
+    <span class="spacer"></span>
+    <button class="btn sm" id="drawerDeepDive">Full deep dive</button>
+    <button class="icon-btn" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>
