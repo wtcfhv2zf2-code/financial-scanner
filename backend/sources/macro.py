@@ -15,12 +15,17 @@ try/except and returns ``ok: False`` rather than taking the Market tab down.
 """
 from __future__ import annotations
 
+import csv
+import io
 import math
 import re
 import statistics
+import time
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
+
+import requests
 
 from .. import cache
 from ..caller import http_get
@@ -320,8 +325,12 @@ def _aaii_signal(spread: Optional[float]) -> Dict[str, str]:
 # --------------------------------------------------------------------------
 
 FRED_URL = "https://fred.stlouisfed.org/graph/fredgraph.csv?id={}&cosd={}"
-# FRED hangs on browser-like User-Agents and answers plain ones immediately.
-FRED_HEADERS = {"User-Agent": "FinancialScanner/1.0", "Accept": "text/csv"}
+# FRED stalls on browser User-Agents and, from cloud servers, drops unknown ones.
+# It answers the honest default of the library making the request.
+FRED_HEADERS = {"User-Agent": requests.utils.default_user_agent(), "Accept": "text/csv"}
+TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+                "daily-treasury-rates.csv/{0}/all?type=daily_treasury_yield_curve"
+                "&field_tdr_date_value={0}&_format=csv")
 FRED_SERIES = ("DFEDTARL", "DFEDTARU", "DGS10", "DGS2", "CPIAUCSL", "UNRATE", "PAYEMS")
 TTL_RATES = 10800
 
@@ -339,18 +348,40 @@ def _fred(series: str) -> List[List[Any]]:
     return rows
 
 
+def _treasury() -> Dict[str, List[List[Any]]]:
+    """2- and 10-year yields from the Treasury itself, for when FRED is down."""
+    out: Dict[str, List[List[Any]]] = {"DGS10": [], "DGS2": []}
+    this_year = datetime.now(timezone.utc).year
+    for year in (this_year - 1, this_year):
+        text = http_get(TREASURY_URL.format(year), provider="rss", timeout=20, headers=FRED_HEADERS).text
+        for row in reversed(list(csv.DictReader(io.StringIO(text)))):      # newest first in the file
+            m, d, y = row["Date"].split("/")
+            for sid, col in (("DGS10", "10 Yr"), ("DGS2", "2 Yr")):
+                if row.get(col):
+                    out[sid].append([f"{y}-{m}-{d}", float(row[col])])
+    return out
+
+
 def get_rates() -> Dict[str, Any]:
     """Policy rate, Treasury yields, inflation and jobs. Missing series stay missing."""
     def produce() -> Dict[str, Any]:
         def safe(k: str):
-            try:
-                return _fred(k)
-            except Exception:
-                return []
+            for attempt in range(2):
+                try:
+                    return _fred(k)
+                except Exception:
+                    time.sleep(1.5 * (1 - attempt))
+            return []
         with ThreadPoolExecutor(max_workers=4) as ex:
             d = dict(zip(FRED_SERIES, ex.map(safe, FRED_SERIES)))
         out: Dict[str, Any] = {"source": "FRED, Federal Reserve Bank of St. Louis",
-                               "source_url": "https://fred.stlouisfed.org"}
+                               "source_url": "https://fred.stlouisfed.org", "via": "FRED"}
+        if not d["DGS10"] or not d["DGS2"]:
+            try:
+                d.update(_treasury())
+                out["via"] = "US Treasury" if not d["CPIAUCSL"] else "FRED, US Treasury"
+            except Exception:
+                pass
         if d["DFEDTARL"] and d["DFEDTARU"]:
             hi = d["DFEDTARU"]
             before = next((v for _, v in reversed(hi) if v != hi[-1][1]), None)
@@ -410,7 +441,7 @@ def regime(closes: Dict[str, List[float]], vix: Optional[float],
         checks.append(("Over half of scanned stocks above their 200-day", breadth["above_200"] > 50))
     known = [ok for _, ok in checks if ok is not None]
     n = sum(known)
-    label = "No data" if not known else "Supportive" if n >= len(known) - 1 else \
+    label = "Not enough data" if len(known) < 4 else "Supportive" if n >= len(known) - 1 else \
         "Defensive" if n <= 1 else "Mixed"
     return {"checks": [{"label": a, "ok": b} for a, b in checks], "met": n, "of": len(known),
             "label": label, "vix": vix}

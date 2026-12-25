@@ -87,6 +87,10 @@ def call_with_fallback(category: str, chain: Optional[List[str]] = None,
             attempts.append({"provider": provider, "error": "not configured", "skipped": True})
             continue
         allowed, why = usage.can_call(provider)
+        if not allowed and all(a.get("skipped") for a in attempts):
+            # The preferred source is only busy, so wait for it. Skipping ahead used
+            # to leave stocks scored on half their data with nothing to show why.
+            allowed = usage.wait_for_minute(provider)
         if not allowed:
             attempts.append({"provider": provider, "error": why, "skipped": True})
             continue

@@ -136,7 +136,7 @@ def sec_headers() -> Dict[str, str]:
 # is present. Limits are the documented free-tier ceilings.
 # --------------------------------------------------------------------------
 API_REGISTRY: Dict[str, Dict[str, Any]] = {
-    "yfinance":      {"keyless": True,  "limit_per_min": 60,  "limit_per_day": None, "label": "Yahoo Finance"},
+    "yfinance":      {"keyless": True,  "limit_per_min": 180, "limit_per_day": None, "label": "Yahoo Finance"},
     "stooq":         {"keyless": True,  "limit_per_min": 30,  "limit_per_day": None, "label": "Stooq"},
     "sec_edgar":     {"keyless": True,  "limit_per_min": 600, "limit_per_day": None, "label": "SEC EDGAR"},
     "apewisdom":     {"keyless": True,  "limit_per_min": 30,  "limit_per_day": None, "label": "ApeWisdom"},

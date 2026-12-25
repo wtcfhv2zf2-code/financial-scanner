@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import threading
+import random
 import time
 from collections import defaultdict, deque
 from datetime import date, datetime
@@ -53,6 +54,18 @@ def can_call(provider: str) -> tuple[bool, str]:
             if used >= per_day:
                 return False, f"{provider}: {used}/{per_day} daily limit reached"
     return True, ""
+
+
+def wait_for_minute(provider: str, timeout: float = 75.0) -> bool:
+    """Wait until the per-minute limit has room again. False on a daily limit."""
+    deadline = time.time() + timeout
+    while True:
+        allowed, why = can_call(provider)
+        if allowed:
+            return True
+        if "daily" in why or time.time() >= deadline:
+            return False
+        time.sleep(0.4 + random.random() * 0.4)
 
 
 def wait_slot(provider: str) -> None:

@@ -10,6 +10,7 @@ from __future__ import annotations
 import io
 import math
 import random
+import threading
 import time
 from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
@@ -114,6 +115,27 @@ def get_history(ticker: str, period: str = "2y", interval: str = "1d") -> List[D
     return cache.get_or_set(key, cache.ttl_for(cat), produce) or []
 
 
+_warm = threading.Event()
+_warm_lock = threading.Lock()
+
+
+def warm_up_yahoo() -> None:
+    """Make one Yahoo request alone before any parallel ones.
+
+    yfinance fetches a session token and creates its cache folder on first use.
+    When eight threads did that together, some were refused with "Invalid Crumb".
+    """
+    if _warm.is_set():
+        return
+    with _warm_lock:
+        if not _warm.is_set():
+            try:
+                yf.Ticker("SPY").info
+            except Exception:  # noqa: BLE001 - the real calls report their own errors
+                pass
+            _warm.set()
+
+
 def batch_history(tickers: List[str], period: str = "1y", interval: str = "1d",
                   workers: int = 8) -> Dict[str, List[Dict]]:
     """Bulk price download. One Yahoo request for the whole batch beats N requests
@@ -129,8 +151,13 @@ def batch_history(tickers: List[str], period: str = "1y", interval: str = "1d",
     if not missing:
         return out
 
-    for i in range(0, len(missing), 60):
-        chunk = missing[i:i + 60]
+    warm_up_yahoo()
+    chunks = [missing[i:i + 60] for i in range(0, len(missing), 60)]
+    for n, chunk in enumerate(chunks + [None]):
+        if chunk is None:                 # second try for the odd one that dropped out
+            chunk = [t for t in missing if t not in out][:60]
+            if not chunk:
+                break
         try:
             raw = yf.download(chunk, period=period, interval=interval, auto_adjust=False,
                               actions=False, progress=False, threads=workers,
@@ -199,6 +226,7 @@ def finnhub_quote(ticker: str) -> Dict[str, Any]:
 def yf_profile(ticker: str) -> Dict[str, Any]:
     # Yahoo throttles .info hard under parallel load. One backoff retry recovers
     # the large majority of failures and costs nothing when the first call works.
+    warm_up_yahoo()
     info: Dict[str, Any] = {}
     for attempt in range(2):
         try:
@@ -269,9 +297,20 @@ def _row(df: pd.DataFrame, *names: str) -> List[Optional[float]]:
 
 @provides("yfinance", "fundamentals")
 def yf_fundamentals(ticker: str) -> Dict[str, Any]:
-    t = yf.Ticker(ticker)
-    qi, ai = t.quarterly_income_stmt, t.income_stmt
-    bs, cf = t.balance_sheet, t.cashflow
+    names = ("quarterly_income_stmt", "income_stmt", "balance_sheet", "cashflow")
+    got = {n: None for n in names}
+    for attempt in range(2):
+        # Under load Yahoo returns the odd statement empty without an error, so ask
+        # again for those. An accepted gap would sit in the cache for hours.
+        empty = [n for n in names if got[n] is None or got[n].empty]
+        if not empty:
+            break
+        if attempt:
+            time.sleep(0.8 + random.random() * 0.8)
+        t = yf.Ticker(ticker)
+        for n in empty:
+            got[n] = getattr(t, n)
+    qi, ai, bs, cf = (got[n] for n in names)
     if (qi is None or qi.empty) and (ai is None or ai.empty):
         raise ValueError("no statements")
 

@@ -1265,7 +1265,7 @@ function aaiiCard(a) {
 
 function shillerCard(sp) {
   if (!sp || !sp.ok) {
-    return gaugeUnavailable('Shiller PE (CAPE)', 'multpl.com is not responding. Refresh in a few minutes.');
+    return gaugeUnavailable('Shiller PE (CAPE)', 'multpl.com did not respond at the last update.');
   }
   const pct = sp.percentile;
   const col = pct >= 90 ? 'var(--down)' : pct >= 70 ? 'var(--warn, #e8a33d)' : 'var(--up)';
@@ -1330,7 +1330,7 @@ async function loadMarket(force = false) {
     return;
   }
   const m = state.market;
-  $('#mktMeta').textContent = `${m.feeds.filter(f => f.ok).length}/${m.feeds.length} feeds live · updated just now`;
+  $('#mktMeta').textContent = `${m.feeds.filter(f => f.ok).length}/${m.feeds.length} feeds live · updated ${fmt.date(m.as_of)}`;
 
   $('#marketBody').innerHTML = `
     <div class="grid g4" style="margin-bottom:14px">

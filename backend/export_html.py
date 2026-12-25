@@ -18,6 +18,7 @@ import gzip
 import json
 import re
 import sys
+from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime
 from pathlib import Path
@@ -26,7 +27,7 @@ from typing import Any, Dict, List
 from fastapi.encoders import jsonable_encoder
 
 from . import app as web
-from . import workflows
+from . import usage, workflows
 from .config import load_config
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -86,16 +87,21 @@ def _private_values() -> List[str]:
     return [v for v in values if len(v) >= 6]
 
 
-def _check(scan: Dict[str, Any], tickers: Dict[str, Any]) -> None:
+def _check(scan: Dict[str, Any], tickers: Dict[str, Any], market: Dict[str, Any]) -> None:
     """Refuse to replace a good public page with a thin one."""
     rows = scan.get("all_ranked") or []
-    cover = sorted(r.get("coverage") or 0 for r in rows)
-    median = cover[len(cover) // 2] if cover else 0
-    found = f"{scan.get('priced')} priced, {len(tickers)} with details, {median:.0%} typical data coverage"
-    print(f"Data check: {found}")
-    if (scan.get("priced") or 0) < 400 or len(tickers) < 30 or median < 0.7:
-        raise SystemExit("Stopped: too little data came back to publish "
-                         "(needs 400 priced, 30 with details, 70% coverage).")
+    thin = [r["ticker"] for r in rows if (r.get("coverage") or 0) < 0.65]
+    indices = sum(bool(i.get("ok")) for i in market["indices"])
+    gauges = [k for k, v in market["gauges"].items() if isinstance(v, dict) and not v.get("ok")]
+    print(f"Data check: {scan.get('priced')} priced, {len(tickers)} with details, {len(thin)} of them on "
+          f"thin data {thin}, {indices} of {len(market['indices'])} indices, gauges missing: {gauges or 'none'}")
+    errors = Counter((e["provider"], e["category"], e["detail"][:70])
+                     for e in usage.report()["recent_errors"])
+    for (provider, category, detail), n in errors.most_common(8):
+        print(f"  {n}x {provider} {category}: {detail}")
+    if (scan.get("priced") or 0) < 400 or len(tickers) < 30 or len(thin) > len(rows) / 4 or indices < 3:
+        raise SystemExit("Stopped: too little data came back to publish. Needs 400 priced, 30 with "
+                         "details, no more than a quarter on thin data, and 3 indices.")
 
 
 def build(scan: Dict[str, Any], extra: List[str], workers: int = 6, strict: bool = False) -> str:
@@ -110,9 +116,9 @@ def build(scan: Dict[str, Any], extra: List[str], workers: int = 6, strict: bool
 
     with ThreadPoolExecutor(max_workers=workers) as ex:
         tickers = {tk: rep for tk, rep in ex.map(report, wanted) if rep}
-    if strict:
-        _check(scan, tickers)
     market = {k: v for k, v in web.market_overview().items() if k != "usage"}
+    if strict:
+        _check(scan, tickers, market)
     health = web.health()                 # its data-folder path stays behind
     health = {"providers_available": health["providers_available"],
               "providers_total": health["providers_total"], "cache": {"live": len(tickers)}}

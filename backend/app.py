@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import logging
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -352,6 +353,7 @@ def market_overview() -> Dict[str, Any]:
     regime = macro.regime(history, vix_bars[-1]["c"] if vix_bars else None, breadth)
 
     return {
+        "as_of": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "indices": indices,
         "sectors": sectors_ok,
         "tone": tone,

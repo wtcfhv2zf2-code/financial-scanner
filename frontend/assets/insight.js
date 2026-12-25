@@ -218,7 +218,7 @@ export function impliedPanel(g) {
 
 export function regimeCard(r, b) {
   if (!r?.checks) return '';
-  const cls = r.label === 'Supportive' ? 'up' : r.label === 'Defensive' ? 'down' : 'warn';
+  const cls = r.label === 'Supportive' ? 'up' : r.label === 'Defensive' ? 'down' : r.label === 'Mixed' ? 'warn' : 'muted';
   const bar = (label, v) => v === null || v === undefined ? '' : `<div class="kvbar"><span class="dim">${label}</span>
     <div class="race-bar thin" title="${v}% of stocks"><i class="t" style="flex:${v}"></i><i class="n" style="flex:${100 - v}"></i></div>
     <span class="num">${Math.round(v)}%</span></div>`;
@@ -237,7 +237,7 @@ export function regimeCard(r, b) {
 
 export function ratesCard(r) {
   if (!r?.ok) return `<div class="panel gauge-card"><div class="panel-head"><h3>Rates and economy</h3></div>
-    <div class="panel-body gauge-empty"><div class="faint">FRED is unavailable right now.</div></div></div>`;
+    <div class="panel-body gauge-empty"><div class="faint">FRED and the US Treasury did not respond at the last update.</div></div></div>`;
   const row = (label, value, date, hist) => `<div class="kv"><span><span class="dim">${label}</span>
       <span class="faint kv-date">${fmt.esc(date || '')}</span></span>
     <span>${hist?.length > 2 ? sparkline(hist, { w: 90, h: 22, stroke: 'var(--accent)' }) : ''}</span>
@@ -245,7 +245,7 @@ export function ratesCard(r) {
   const month = d => d ? new Date(`${d}T12:00:00`).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }) : '';
   const f = r.fed;
   return `<div class="panel gauge-card ins"><div class="panel-head"><h3>Rates and economy</h3><span class="spacer"></span>
-      <span class="sub">FRED${r.stale ? ' · last good reading' : ''}</span></div>
+      <span class="sub">${fmt.esc(r.via || 'FRED')}${r.stale ? ' · last good reading' : ''}</span></div>
     <div class="panel-body">
       ${f ? row('Fed funds target', `${f.low.toFixed(2)}–${f.high.toFixed(2)}%`,
         f.last_move ? `last move ${signed(f.last_move)} pts` : '') : ''}
